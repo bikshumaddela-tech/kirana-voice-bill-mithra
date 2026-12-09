@@ -74,9 +74,12 @@ function Index() {
   const [saved, setSaved] = useState<SavedBill | null>(null);
   const recRef = useRef<SR | null>(null);
 
-  useEffect(() => {
-    try { const raw = localStorage.getItem(STORE_KEY); if (raw) setBills(JSON.parse(raw) as SavedBill[]); } catch { /* ignore */ }
-  }, []);
+  // Always start with an empty bill; saved bills load only when Khata/history is opened.
+  useEffect(() => { setItems([]); setHeard(""); }, []);
+  const loadBills = (): SavedBill[] => {
+    try { const raw = localStorage.getItem(STORE_KEY); return raw ? (JSON.parse(raw) as SavedBill[]) : []; } catch { return []; }
+  };
+  useEffect(() => { if (tab === "khata") setBills(loadBills()); }, [tab]);
   const persist = (next: SavedBill[]) => { setBills(next); localStorage.setItem(STORE_KEY, JSON.stringify(next)); };
 
   const addText = (text: string) => {
@@ -129,7 +132,7 @@ function Index() {
   const saveBill = () => {
     if (!items.length) return;
     const b: SavedBill = { id: `b${Date.now()}`, at: new Date().toISOString(), items, total };
-    persist([b, ...bills]);
+    persist([b, ...loadBills()]);
     setSaved(b);
     setItems([]);
     setHeard("");
