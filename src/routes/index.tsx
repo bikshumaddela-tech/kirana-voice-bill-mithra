@@ -111,6 +111,7 @@ function Index() {
     rec.onend = () => { setListening(false); if (finalText.trim()) addText(finalText.trim()); };
     recRef.current = rec;
     setMicError(false);
+    setHeard("");
     try { rec.start(); setListening(true); } catch { setMicError(true); }
   };
 
